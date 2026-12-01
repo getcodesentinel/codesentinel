@@ -311,7 +311,7 @@ Use `src/lib/format.ts` for report numbers and dates. The locale is pinned to `e
 
 ### Provenance
 
-The report is a self-contained artifact with no remote images, fonts, or scripts. Imagery that does not encode report data is not allowed inside report content.
+Report content carries no remote images or scripts. Inter and Material Symbols are fetched from Google Fonts and remain the offline gap. Imagery that does not encode report data is not allowed inside report content.
 
 ---
 

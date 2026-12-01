@@ -170,7 +170,7 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
             <SurfaceInset className="min-w-0 space-y-2 bg-surface-container p-5">
               <LabelSm as="p">Start here</LabelSm>
               <p
-                className="min-w-0 truncate font-medium text-on-surface"
+                className="min-w-0 break-all font-medium text-on-surface"
                 title={firstHotspot.target}
               >
                 {firstHotspot.target}
@@ -247,10 +247,10 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
                 className={`${index > 0 ? "border-t border-outline-variant/10" : ""} py-4`}
                 key={hotspot.target}
               >
-                <div className="grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-3 md:grid-cols-[2.5rem_minmax(0,1fr)_auto_4rem]">
+                <div className="grid min-w-0 grid-cols-[2.5rem_minmax(0,1fr)_auto] items-baseline gap-3 md:grid-cols-[2.5rem_minmax(0,1fr)_auto_4rem]">
                   <LabelSm>#{index + 1}</LabelSm>
                   <span
-                    className="min-w-0 truncate font-medium text-on-surface"
+                    className="min-w-0 break-all font-medium text-on-surface"
                     title={hotspot.target}
                   >
                     {hotspot.target}
@@ -287,8 +287,11 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
                 Top Risk
               </LabelSm>
               {report.workspaces.risk.slice(0, 3).map((workspace) => (
-                <div className="flex items-center justify-between gap-3" key={workspace.path}>
-                  <span className="min-w-0 truncate text-sm font-medium text-on-surface">
+                <div
+                  className="flex min-w-0 items-center justify-between gap-3"
+                  key={workspace.path}
+                >
+                  <span className="min-w-0 break-all text-sm font-medium text-on-surface">
                     {workspace.path}
                   </span>
                   <span className="shrink-0 text-sm font-bold text-error">
@@ -307,7 +310,7 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
               </LabelSm>
               {report.workspaces.structural.slice(0, 3).map((workspace) => (
                 <div className="space-y-1" key={workspace.path}>
-                  <div className="truncate text-sm font-medium text-on-surface">
+                  <div className="min-w-0 break-all text-sm font-medium text-on-surface">
                     {workspace.path}
                   </div>
                   <div className="text-xs text-on-surface-variant">
@@ -327,7 +330,7 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
               </LabelSm>
               {report.workspaces.evolution.slice(0, 3).map((workspace) => (
                 <div className="space-y-1" key={workspace.path}>
-                  <div className="truncate text-sm font-medium text-on-surface">
+                  <div className="min-w-0 break-all text-sm font-medium text-on-surface">
                     {workspace.path}
                   </div>
                   <div className="text-xs text-on-surface-variant">
@@ -347,7 +350,7 @@ export const ExecutiveOverviewScreen = ({ report }: ExecutiveOverviewScreenProps
               </LabelSm>
               {report.workspaces.external.slice(0, 3).map((workspace) => (
                 <div className="space-y-1" key={workspace.path}>
-                  <div className="truncate text-sm font-medium text-on-surface">
+                  <div className="min-w-0 break-all text-sm font-medium text-on-surface">
                     {workspace.path}
                   </div>
                   <div className="text-xs text-on-surface-variant">

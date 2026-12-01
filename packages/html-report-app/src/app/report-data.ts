@@ -38,21 +38,6 @@ export const screens: readonly ScreenDefinition[] = [
 
 export const getReport = (): CodeSentinelReport | undefined => window.__CODESENTINEL_REPORT__;
 
-export const getRiskChipLabel = (tier: RiskTier): string => {
-  switch (tier) {
-    case "very_high":
-      return "Very high";
-    case "high":
-      return "High";
-    case "elevated":
-      return "Elevated";
-    case "moderate":
-      return "Moderate";
-    case "low":
-      return "Low";
-  }
-};
-
 export const getRiskBand = (
   score: number,
 ): "Low" | "Moderate" | "Elevated" | "High" | "Very high" => {
