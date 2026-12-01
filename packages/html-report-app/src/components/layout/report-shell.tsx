@@ -37,6 +37,7 @@ export const ReportShell = ({ activeScreen, report, children }: ReportShellProps
     <div className="min-h-screen bg-surface text-on-surface">
       <ReportSidebar
         activeScreen={activeScreen}
+        repositoryName={report.repository.name}
         isMobileMenuOpen={isMobileMenuOpen}
         onNavigate={() => setIsMobileMenuOpen(false)}
       />

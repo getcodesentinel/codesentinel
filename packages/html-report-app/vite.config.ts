@@ -5,6 +5,7 @@ export default defineConfig({
   base: "./",
   build: {
     modulePreload: false,
+    assetsInlineLimit: 65536,
   },
   plugins: [react()],
 });

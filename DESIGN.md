@@ -81,7 +81,7 @@ Signature gradient usage is reserved for high-level hero moments or premium repo
 
 ## 3. Typography: The Editorial Scale
 
-We use **Inter** as the primary typeface and rely on weight, spacing, and tonal contrast rather than font changes.
+We use **Inter** as the primary typeface and rely on weight, spacing, and tonal contrast rather than font changes. Inter is self-hosted in the app bundle as a latin-subset woff2 inlined into the built CSS; the report never requests a font or an icon set over the network.
 
 ### Core Type Tokens
 
@@ -166,13 +166,18 @@ Every major screen should begin with the same shell-level intro pattern:
 - page title
 - one supporting description block
 - optional aside block for a status pill or hero metric
-- the eyebrow is metadata, not a heading; each screen has exactly one `h1`
+- the eyebrow names the section and is metadata, not a heading
+- the `h1` is the repository name on every screen
+- heading order is `h1` → `h2` → `h3` → `h4`, with no skipped level
+- the six analysis screens carry no aside
 
 Default intro behavior:
 
 - one stable title scale across primary screens
 - description uses the primary body style
 - intro-to-first-content spacing should be governed by shared layout, not per-screen ad hoc margins
+
+A verdict block uses a `LabelSm` eyebrow as its only label. Other top-level sections use `SectionHeading as="h2"` with an optional `BodySm` subtitle.
 
 Decision evidence sits in a tonal inset below the verdict: the governing file, its measured evidence, and one next action.
 
@@ -249,7 +254,12 @@ Accent colors must remain sparse.
 
 Use large numerical values with quiet unit text and a restrained semantic accent.
 
-Scores use an explicit threshold rail and band word, not a hairline progress bar.
+Scores use an explicit threshold rail and band word, not a hairline progress bar. One band model is shared by code and copy: both score families use the same threshold rail component. No score is shown on a second, locally invented scale. Every band word carries its direction of good (`Elevated risk`, `Weak posture`) and a one-line "lower/higher is better" statement.
+
+| Score family | Direction of good | Bands and inclusive lower bounds                       |
+| ------------ | ----------------- | ------------------------------------------------------ |
+| Risk         | Lower is better   | Low 0, Moderate 20, Elevated 40, High 60, Very high 80 |
+| Health       | Higher is better  | Weak 0, Watch 40, Healthy 60, Strong 80                |
 
 - Risk score and health posture are separate semantic families
 - avoid rainbow severity ramps
@@ -307,24 +317,26 @@ This is the preferred treatment for simplified distribution or concentration vie
 
 ### Numeric and locale formatting
 
-Use `src/lib/format.ts` for report numbers and dates. The locale is pinned to `en-US`: scores have at most one decimal, counts use grouping, percentages are integers, and timestamps use `Mon D, HH:MM` in 24-hour time. State the direction of good wherever a threshold or band word appears: use `Low risk`, never a bare `Low` for a dimension.
+Use `src/lib/format.ts` for report numbers and dates. The locale is pinned to `en-US`: scores have at most one decimal, counts use grouping and `countLabel` chooses the singular or plural noun, percentages come from `formatPercent`, and timestamps use `Mon D, HH:MM` in 24-hour time. Null values print `n/a` (never `0`, never `0.00`), and a value that has no analyzer backing is not rendered at all (no placeholders, no "visualization hidden", no derived probabilities). State the direction of good wherever a threshold or band word appears: use `Low risk`, never a bare `Low` for a dimension.
+
+Use `formatPercent` for 0–1 ratios and `formatPercentValue` for metrics already expressed on a 0–100 scale. Mixing these units produced `8341%` for an 83.4% commit share.
 
 ### Provenance
 
-Report content carries no remote images or scripts. Inter and Material Symbols are fetched from Google Fonts and remain the offline gap. Imagery that does not encode report data is not allowed inside report content.
+The built report is self-contained; Inter is inlined, icons are inline SVG paths, and no report screen may add a remote image, font, stylesheet or script. Imagery that does not encode report data is not allowed inside report content.
 
 ---
 
 ## 9. Responsive Behavior
 
-Responsive adaptation must preserve the same composed system, not create a separate mini design language.
+Responsive adaptation must preserve the same composed system, not create a separate mini design language. Tables never clip; a table that needs a minimum width scrolls inside its frame with a sticky entity column, and label wrapping must not break a file name mid-token (`overflow-wrap: anywhere` only on the path cell, never on a whole row).
 
 ### Mobile
 
 - square icon buttons
 - drawer navigation instead of persistent sidebar
 - icon-first controls
-- tables may collapse into cards only when readability truly requires it
+- wide tables stack into rows below `md` instead of compressing their columns, including ranked hotspots, high-risk packages, and the CODEOWNERS audit
 
 ### Tablet
 

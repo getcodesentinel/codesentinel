@@ -22,7 +22,6 @@ export const PlaceholderScreen = ({ screen }: PlaceholderScreenProps) => (
     <PageIntro
       description="This screen is not implemented yet and will be completed in the same report redesign pass."
       label="Screen In Progress"
-      labelClassName="text-tertiary"
       title={titleByScreen[screen]}
     />
 

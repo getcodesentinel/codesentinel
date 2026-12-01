@@ -1,180 +1,200 @@
 import type { CodeSentinelReport } from "@codesentinel/reporter";
-import { createHealthPostureViewModel, formatScore } from "../app/report-data";
+import {
+  getHealthBand,
+  getHealthChipLabel,
+  HEALTH_BANDS,
+  presentHealthIssueTitle,
+  presentHealthDimension,
+} from "../app/report-data";
 import { PageIntro } from "../components/design/page-intro";
-import { MaterialSymbol } from "../components/material-symbol";
-import { cn } from "../lib/utils";
+import { SurfacePanel } from "../components/design/surfaces";
+import { ThresholdRail } from "../components/design/threshold-rail";
+import {
+  BodySm,
+  LabelSm,
+  MetricUnit,
+  MetricValue,
+  SectionHeading,
+} from "../components/design/typography";
+import { countLabel } from "../lib/text";
+import { formatPercent, formatScore } from "../lib/format";
 
-type HealthPostureScreenProps = {
-  report: CodeSentinelReport;
-};
+const traceMetric = (
+  report: CodeSentinelReport,
+  dimension: string,
+  factorId: string,
+  metric: string,
+): number | null =>
+  report.health.trace?.dimensions
+    .find((entry) => entry.dimension === dimension)
+    ?.factors.find((entry) => entry.factorId === factorId)?.rawMetrics[metric] ?? null;
+const issueTags = (dimension: string): string =>
+  ({
+    modularity: "Refactor · Architecture",
+    changeHygiene: "Churn · Coordination",
+    testHealth: "Quality · Technical debt",
+    ownershipDistribution: "Ownership · Risk mitigation",
+  })[dimension] ?? "";
 
-const clampPercent = (value: number | null | undefined): number =>
-  Math.max(0, Math.min(100, Math.round(value ?? 0)));
-
-const donutDashOffset = (score: number): number => {
-  const circumference = 2 * Math.PI * 80;
-  return circumference - (circumference * clampPercent(score)) / 100;
-};
-
-const pageDescription =
-  "A health posture view across modularity, change hygiene, test signals, and ownership distribution.";
-
-export const HealthPostureScreen = ({ report }: HealthPostureScreenProps) => {
-  const viewModel = createHealthPostureViewModel(report);
-  const issues = viewModel.priorityIssues;
-
+export const HealthPostureScreen = ({ report }: { report: CodeSentinelReport }) => {
+  const health = report.health;
+  const score = health.healthScore;
+  const label = getHealthChipLabel(score);
+  const top = health.topIssues[0];
+  const heroDescription =
+    top === undefined
+      ? "No priority issue was detected in this snapshot."
+      : `${getHealthChipLabel(score)}. The strongest pressure is currently in ${presentHealthDimension(top.dimension).toLowerCase()}, where ${top.message.charAt(0).toLowerCase()}${top.message.slice(1)}`;
+  const dimensions = [
+    {
+      key: "modularity",
+      label: "Modularity",
+      value: health.dimensions.modularity,
+      raw: traceMetric(report, "modularity", "health.modularity.cycle_density", "cycleCount"),
+      evidence: (value: number) =>
+        countLabel(value, "circular dependency", "circular dependencies"),
+    },
+    {
+      key: "changeHygiene",
+      label: "Change hygiene",
+      value: health.dimensions.changeHygiene,
+      raw: traceMetric(
+        report,
+        "changeHygiene",
+        "health.change_hygiene.churn_concentration",
+        "top10PercentFilesChurnShare",
+      ),
+      evidence: (value: number) => `${formatPercent(value)} of churn in the top 10% of files`,
+    },
+    {
+      key: "testHealth",
+      label: "Test health",
+      value: health.dimensions.testHealth,
+      raw: traceMetric(
+        report,
+        "testHealth",
+        "health.test_health.test_to_source_ratio",
+        "testToSourceRatio",
+      ),
+      evidence: (value: number) => `${formatPercent(value)} test-to-source ratio`,
+    },
+    {
+      key: "ownershipDistribution",
+      label: "Ownership distribution",
+      value: health.dimensions.ownershipDistribution,
+      raw: traceMetric(
+        report,
+        "ownershipDistribution",
+        "health.ownership.module_single_author_dominance",
+        "modulesDominatedBySingleContributorRatio",
+      ),
+      evidence: (value: number) =>
+        `${formatPercent(value)} of modules dominated by one contributor`,
+    },
+  ];
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 p-4 md:p-8">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-12 p-4 md:gap-16 md:p-8">
       <PageIntro
-        description={pageDescription}
-        label="Repository Health"
-        labelClassName="text-tertiary"
-        title="Health Posture"
+        label="Health posture"
+        title={report.repository.name}
+        description="Health is scored 0-100 across four dimensions. Higher is better."
+        meta={
+          <span>
+            {formatScore(score)} / 100 · {label} ·{" "}
+            {countLabel(health.topIssues.length, "priority issue")}
+          </span>
+        }
       />
-
-      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <div className="self-start flex flex-col items-center rounded-xl bg-surface-container-lowest p-8 text-center lg:col-span-4">
-          <p className="mb-6 text-[0.6875rem] font-bold uppercase tracking-widest text-on-surface-variant">
-            Overall Health Score
-          </p>
-          <div className="relative flex h-48 w-48 items-center justify-center">
-            <svg className="h-full w-full -rotate-90" viewBox="0 0 192 192">
-              <circle
-                className="text-surface-container-low"
-                cx="96"
-                cy="96"
-                fill="transparent"
-                r="80"
-                stroke="currentColor"
-                strokeWidth="12"
-              />
-              <circle
-                className="text-tertiary-fixed transition-all duration-1000"
-                cx="96"
-                cy="96"
-                fill="transparent"
-                r="80"
-                stroke="currentColor"
-                strokeDasharray={2 * Math.PI * 80}
-                strokeDashoffset={donutDashOffset(report.health.healthScore)}
-                strokeLinecap="round"
-                strokeWidth="12"
-              />
-            </svg>
-            <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <span className="text-[3.5rem] font-semibold tracking-tight text-on-surface">
-                {formatScore(report.health.healthScore)}
-              </span>
-              <span className="text-sm font-medium text-on-surface-variant">/ 100</span>
-            </div>
-          </div>
-          {viewModel.trendChipLabel !== null && (
-            <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-tertiary-container/10 px-3 py-1 text-xs font-semibold text-tertiary-fixed">
-              <MaterialSymbol className="text-sm" icon="trending_up" />
-              {viewModel.trendChipLabel}
-            </div>
-          )}
-          <p className="mt-6 px-4 text-sm leading-relaxed text-on-surface-variant">
-            {viewModel.heroDescription}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:col-span-8">
-          {viewModel.dimensionCards.map((card) => (
-            <div
-              className={cn(
-                "rounded-xl border-l-4 bg-surface-container-low p-6",
-                card.accentClassName,
-              )}
-              key={card.title}
+      <section className="space-y-4">
+        <LabelSm as="p">Health verdict</LabelSm>
+        <div className="max-w-3xl space-y-5">
+          <div className="flex items-baseline gap-2">
+            <MetricValue className="text-[3.5rem] leading-none">{formatScore(score)}</MetricValue>
+            <MetricUnit>/100</MetricUnit>
+            <span
+              className={
+                score >= 60 ? "text-tertiary" : score < 40 ? "text-error" : "text-on-surface"
+              }
             >
-              <div className="mb-4 flex items-start justify-between gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-container-lowest">
-                  <MaterialSymbol
-                    className={cn("text-[20px]", card.iconClassName)}
-                    icon={card.icon}
-                  />
-                </div>
-                <span className="text-xs font-bold text-on-surface-variant">
-                  {card.metricLabel}: <span className="text-on-surface">{card.metricValue}</span>
-                </span>
-              </div>
-              <h3 className="mb-1 text-[1.125rem] font-semibold text-on-surface">{card.title}</h3>
-              <p className="mb-4 text-xs text-on-surface-variant">{card.description}</p>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-lowest">
-                {card.meterPercent > 0 ? (
-                  <div
-                    className={cn("h-full rounded-full", card.barClassName)}
-                    style={{ width: `${card.meterPercent}%` }}
-                  />
-                ) : null}
-              </div>
-              <p className={cn("mt-3 text-xs font-medium", card.statusClassName)}>{card.status}</p>
-            </div>
-          ))}
+              {label}
+            </span>
+          </div>
+          <BodySm>
+            Higher is better. This score aggregates modularity, change hygiene, test health and
+            ownership distribution.
+          </BodySm>
+          <ThresholdRail
+            direction="health"
+            bands={HEALTH_BANDS}
+            value={score}
+            valueLabel={formatScore(score)}
+            bandLabel={label}
+          />
+          <BodySm className="break-words">{heroDescription}</BodySm>
         </div>
       </section>
-
-      <section className="space-y-6">
-        <div className="space-y-6">
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="text-lg font-semibold text-on-surface">
-              Top Health Issues &amp; Action Plan
-            </h2>
-            <div className="rounded bg-tertiary-fixed/10 px-2 py-1 text-xs font-bold text-tertiary-fixed">
-              {issues.length} Priority Actions
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            {(issues.length > 0 ? issues : viewModel.fallbackIssues).map((issue) => (
-              <div
-                className="group rounded-xl bg-surface-container-lowest p-6 transition-shadow hover:shadow-md"
-                key={`${issue.title}-${issue.copy}`}
-              >
-                <div className="flex gap-6">
-                  <div className="flex flex-col items-center">
-                    <span
-                      className={cn(
-                        "mb-2 rounded-full px-2 py-0.5 text-[0.6875rem] font-bold",
-                        issue.severityClassName,
-                      )}
-                    >
-                      {issue.severity}
+      <section className="space-y-4">
+        <SectionHeading as="h2">Dimensions</SectionHeading>
+        <SurfacePanel className="space-y-6 p-6">
+          {dimensions.map((dimension) => {
+            const band = getHealthBand(dimension.value);
+            const tone =
+              band === "Strong"
+                ? "bg-tertiary"
+                : band === "Healthy"
+                  ? "bg-primary/70"
+                  : band === "Watch"
+                    ? "bg-primary/45"
+                    : "bg-error/70";
+            return (
+              <div key={dimension.key} className="space-y-2">
+                <div className="space-y-1.5">
+                  <div className="flex items-baseline justify-between gap-3">
+                    <span className="font-medium">{dimension.label}</span>
+                    <span>
+                      {formatScore(dimension.value)} · {band}
                     </span>
-                    <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-surface-container-low">
-                      <MaterialSymbol className="text-on-surface-variant" icon={issue.icon} />
-                    </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <h4 className="mb-1 font-semibold text-on-surface">{issue.title}</h4>
-                    <p className="mb-4 text-sm text-on-surface-variant">{issue.copy}</p>
-                    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-                      <div className="flex gap-2">
-                        {issue.tags.map((tag) => (
-                          <span
-                            className="rounded bg-surface-container-low px-2 py-1 text-[0.625rem] font-bold uppercase text-on-surface"
-                            key={tag}
-                          >
-                            {tag}
-                          </span>
-                        ))}
-                      </div>
-                      <button
-                        className="hidden items-center gap-1 text-xs font-semibold text-tertiary transition-all group-hover:gap-2"
-                        tabIndex={-1}
-                        type="button"
-                      >
-                        {issue.cta}
-                        <MaterialSymbol className="text-sm" icon="arrow_forward" />
-                      </button>
-                    </div>
+                  <div className="h-1.5 bg-surface-container-high">
+                    <div
+                      className={`h-full ${tone} ${dimension.value > 0 ? "min-w-[2px]" : ""}`}
+                      style={{ width: `${Math.max(0, Math.min(100, dimension.value))}%` }}
+                    />
                   </div>
+                </div>
+                {dimension.raw === null ? null : (
+                  <BodySm className="break-words">{dimension.evidence(dimension.raw)}</BodySm>
+                )}
+              </div>
+            );
+          })}
+        </SurfacePanel>
+      </section>
+      <section className="space-y-4">
+        <SectionHeading as="h2">Priority issues</SectionHeading>
+        <BodySm>From the health issues in this snapshot.</BodySm>
+        {health.topIssues.length === 0 ? (
+          <BodySm>No priority issue was detected in this snapshot.</BodySm>
+        ) : (
+          <SurfacePanel className="p-6">
+            {health.topIssues.map((issue) => (
+              <div key={issue.id} className="grid gap-2 py-4 md:grid-cols-[5rem_1fr]">
+                <span className={issue.severity === "error" ? "text-error" : "text-on-surface"}>
+                  {issue.severity === "error" ? "High" : "Medium"}
+                </span>
+                <div>
+                  <h3 className="font-medium">
+                    {presentHealthIssueTitle(issue, "health-posture")}
+                  </h3>
+                  <BodySm className="break-words">{issue.message}</BodySm>
+                  <p className="mt-1 text-xs text-on-surface-variant">
+                    {issueTags(issue.dimension)}
+                  </p>
                 </div>
               </div>
             ))}
-          </div>
-        </div>
+          </SurfacePanel>
+        )}
       </section>
     </main>
   );

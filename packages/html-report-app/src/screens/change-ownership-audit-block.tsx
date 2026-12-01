@@ -5,7 +5,14 @@ import type {
   OwnershipAuditStatus,
   OwnershipFileReportItem,
 } from "@codesentinel/reporter";
-import { BodyMd, BodySm, MetaLabel, MetricValue, TitleMd } from "../components/design/typography";
+import {
+  BodyMd,
+  BodySm,
+  MetaLabel,
+  MetricValue,
+  SectionHeading,
+  TitleMd,
+} from "../components/design/typography";
 import {
   ReportTable,
   ReportTableCell,
@@ -13,8 +20,10 @@ import {
   ReportTableHeaderCell,
   ReportTableRow,
 } from "../components/design/report-table";
-import { SurfacePanel } from "../components/design/surfaces";
-import { MaterialSymbol } from "../components/material-symbol";
+import { SurfaceInset, SurfacePanel } from "../components/design/surfaces";
+import { Icon } from "../components/design/icon";
+import { countLabel, fileTitleParts } from "../lib/text";
+import { formatInteger, formatPercent, formatPercentValue } from "../lib/format";
 import { cn } from "../lib/utils";
 
 type ChangeOwnershipAuditBlockProps = {
@@ -68,9 +77,6 @@ const STATUS_META: Readonly<Record<OwnershipAuditStatus, { label: string; classN
   },
 };
 
-const formatPercent = (value: number): string =>
-  Number.isInteger(value) ? `${value}%` : `${value.toFixed(1)}%`;
-
 const clampPercent = (value: number): number => Math.max(0, Math.min(100, value));
 
 const initialsFromText = (value: string): string => {
@@ -100,23 +106,45 @@ const declaredOwnerInitials = (owner: DeclaredOwnerReportItem): string => {
   return initialsFromText(declaredOwnerLabel(owner));
 };
 
-const FilePathLink = ({ filePath, webUrl }: { filePath: string; webUrl: string | null }) => {
-  const className =
-    "break-words font-mono text-[0.75rem] font-semibold leading-snug text-on-surface [overflow-wrap:anywhere]";
-
-  if (webUrl === null) {
-    return <span className={className}>{filePath}</span>;
-  }
-
+const FilePathLink = ({
+  filePath,
+  webUrl,
+  wrap = false,
+}: {
+  filePath: string;
+  webUrl: string | null;
+  wrap?: boolean;
+}) => {
+  const { name, directory } = fileTitleParts(filePath);
+  const pathWrapping = wrap ? "[overflow-wrap:anywhere]" : "truncate";
+  const className = cn(
+    "block font-mono text-[0.75rem] font-semibold leading-snug text-on-surface",
+    pathWrapping,
+  );
   return (
-    <a
-      className={cn(className, "hover:text-tertiary hover:underline")}
-      href={`${webUrl}/blob/HEAD/${filePath}`}
-      rel="noreferrer"
-      target="_blank"
-    >
-      {filePath}
-    </a>
+    <>
+      {webUrl === null ? (
+        <span className={className} title={name}>
+          {name}
+        </span>
+      ) : (
+        <a
+          className={cn(className, "hover:text-tertiary hover:underline")}
+          title={name}
+          href={`${webUrl}/blob/HEAD/${filePath}`}
+          rel="noreferrer"
+          target="_blank"
+        >
+          {name}
+        </a>
+      )}
+      <span
+        className={cn("block text-[0.6875rem] text-on-surface-variant", pathWrapping)}
+        title={directory}
+      >
+        {directory}
+      </span>
+    </>
   );
 };
 
@@ -124,9 +152,11 @@ const CodeownersReference = ({
   source,
   matchLine,
   webUrl,
+  compact = false,
 }: {
   source: string;
   matchLine: number | null;
+  compact?: boolean;
   webUrl: string | null;
 }) => {
   const className = "mt-1 block break-words text-[0.6875rem] leading-snug text-on-surface-variant";
@@ -135,7 +165,7 @@ const CodeownersReference = ({
     return <div className={className}>No CODEOWNERS match</div>;
   }
 
-  const label = `${source} line ${matchLine}`;
+  const label = `${compact ? "CODEOWNERS" : source} line ${formatInteger(matchLine)}`;
   if (webUrl === null) {
     return <div className={className}>{label}</div>;
   }
@@ -153,15 +183,15 @@ const CodeownersReference = ({
 };
 
 const OwnerChip = ({ owner }: { owner: DeclaredOwnerReportItem }) => (
-  <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-container-lowest px-2 py-1 text-[0.6875rem] text-on-surface">
-    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-tertiary/10 text-[0.5625rem] font-bold text-tertiary">
+  <span className="inline-flex max-w-full items-center gap-1.5 rounded-lg bg-surface-container-lowest px-2 py-1 text-[0.6875rem] text-on-surface">
+    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-tertiary/10 text-[0.5625rem] font-bold text-tertiary">
       {declaredOwnerInitials(owner)}
     </span>
-    <span className="break-words font-mono [overflow-wrap:anywhere]">
+    <span className="min-w-0 truncate font-mono" title={declaredOwnerLabel(owner)}>
       {declaredOwnerLabel(owner)}
     </span>
     {owner.kind === "team" ? (
-      <span className="rounded bg-surface-container-high px-1 text-[0.5625rem] font-bold uppercase tracking-wider text-on-surface-variant">
+      <span className="rounded bg-surface-container-high px-1 text-[0.5625rem] font-medium text-on-surface-variant">
         team
       </span>
     ) : null}
@@ -193,16 +223,19 @@ const ObservedAuthor = ({ file }: { file: OwnershipFileReportItem }) => {
 
   return (
     <div className="flex items-start gap-2">
-      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-secondary/10 text-[0.5625rem] font-bold text-secondary">
+      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-lg bg-secondary/10 text-[0.5625rem] font-bold text-secondary">
         {initialsFromText(file.observed.topAuthorId)}
       </span>
       <div className="min-w-0">
-        <div className="break-words font-mono text-[0.75rem] text-on-surface [overflow-wrap:anywhere]">
+        <div
+          className="truncate font-mono text-[0.75rem] text-on-surface"
+          title={file.observed.topAuthorId}
+        >
           {file.observed.topAuthorId}
         </div>
         {file.observed.topAuthorShare === null ? null : (
           <div className="text-[0.6875rem] text-on-surface-variant">
-            {Math.round(file.observed.topAuthorShare * 100)}% of commits
+            {formatPercent(file.observed.topAuthorShare)} of commits
           </div>
         )}
       </div>
@@ -216,7 +249,7 @@ const StatusChip = ({ status }: { status: OwnershipAuditStatus }) => {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-0.5 text-[0.625rem] font-bold uppercase tracking-wider whitespace-nowrap",
+        "inline-flex items-center rounded-lg px-2.5 py-0.5 text-[0.625rem] font-medium whitespace-nowrap",
         meta.className,
       )}
     >
@@ -240,21 +273,18 @@ const CoverageTrack = ({
     <div className="flex items-baseline justify-between gap-3">
       <span className="text-[0.8125rem] font-medium text-on-surface">{label}</span>
       <span className="text-[0.875rem] font-semibold text-on-surface">
-        {formatPercent(percent)}
+        {formatPercentValue(percent)}
       </span>
     </div>
-    <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-container-high">
-      <div
-        className={cn("h-full rounded-full", barClassName)}
-        style={{ width: `${clampPercent(percent)}%` }}
-      />
+    <div className="mt-2 h-1 bg-surface-container-high">
+      <div className={cn("h-full", barClassName)} style={{ width: `${clampPercent(percent)}%` }} />
     </div>
     <div className="mt-1.5 text-[0.6875rem] text-on-surface-variant">{counts}</div>
   </div>
 );
 
 const AuditStat = ({ label, value }: { label: string; value: string | number }) => (
-  <div className="rounded-xl bg-surface-container-lowest px-4 py-3 shadow-xs">
+  <div className="px-4 py-3">
     <MetaLabel as="p">{label}</MetaLabel>
     <p className="mt-1 text-lg font-semibold text-on-surface">{value}</p>
   </div>
@@ -285,9 +315,9 @@ const UnownedCriticalPanel = ({
     });
 
   return (
-    <SurfacePanel className="rounded-2xl p-6">
+    <SurfacePanel className="rounded-lg p-6">
       <div className="mb-1 flex items-center gap-2">
-        <MaterialSymbol className="text-error" icon="warning" />
+        <Icon className="h-5 w-5 text-error" name="warning" />
         <TitleMd as="h3">Unowned critical files</TitleMd>
       </div>
       <p className="mb-5 text-[0.8125rem] text-on-surface-variant">
@@ -301,10 +331,7 @@ const UnownedCriticalPanel = ({
       ) : (
         <div className="space-y-3">
           {unownedCritical.map((file) => (
-            <div
-              className="rounded-xl bg-surface-container-lowest p-4 shadow-xs"
-              key={file.filePath}
-            >
+            <div className="rounded-lg bg-surface-container-lowest p-4" key={file.filePath}>
               <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                 <div className="min-w-0">
                   <FilePathLink filePath={file.filePath} webUrl={webUrl} />
@@ -317,12 +344,14 @@ const UnownedCriticalPanel = ({
                   <div>
                     <MetaLabel as="p">Fan-in</MetaLabel>
                     <p className="mt-1 font-semibold text-on-surface">
-                      {file.criticality.fanIn ?? "n/a"}
+                      {formatInteger(file.criticality.fanIn)}
                     </p>
                   </div>
                   <div>
                     <MetaLabel as="p">Commits</MetaLabel>
-                    <p className="mt-1 font-semibold text-on-surface">{file.observed.commits}</p>
+                    <p className="mt-1 font-semibold text-on-surface">
+                      {formatInteger(file.observed.commits)}
+                    </p>
                   </div>
                 </div>
               </div>
@@ -349,7 +378,7 @@ const AuditNotes = ({ warnings }: { warnings: readonly string[] }) => {
         {visibleWarnings.map((warning) => (
           <li key={warning}>{warning}</li>
         ))}
-        {remaining > 0 ? <li>+{remaining} more</li> : null}
+        {remaining > 0 ? <li>+{formatInteger(remaining)} more</li> : null}
       </ul>
     </div>
   );
@@ -362,15 +391,12 @@ const UnavailableAudit = ({ report }: { report: CodeSentinelReport }) => {
   const isAuditUnavailable = reason === "audit_unavailable";
 
   return (
-    <SurfacePanel className="rounded-2xl p-6 md:p-8">
+    <SurfacePanel className="rounded-lg p-6 md:p-8">
       <div className="flex flex-col gap-5 md:flex-row md:items-start">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-surface-container-lowest text-primary shadow-xs">
-          <MaterialSymbol icon="policy" />
-        </div>
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-surface-container-lowest text-primary"></div>
         <div className="min-w-0 space-y-3">
           <div>
-            <MetaLabel as="p">CODEOWNERS audit</MetaLabel>
-            <TitleMd as="h2">Declared ownership is not configured</TitleMd>
+            <SectionHeading as="h2">Declared ownership is not configured</SectionHeading>
           </div>
 
           <BodyMd>
@@ -445,15 +471,13 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
     <section className="space-y-4">
       <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div className="max-w-3xl">
-          <MetaLabel as="p">CODEOWNERS audit</MetaLabel>
-          <TitleMd as="h2">Declared vs observed ownership</TitleMd>
+          <SectionHeading as="h2">Declared vs observed ownership</SectionHeading>
           <BodyMd className="mt-2">
             Declared ownership comes from CODEOWNERS. Observed ownership comes from git history.
             This is a systems-risk view, not a ranking of people.
           </BodyMd>
         </div>
-        <div className="flex shrink-0 items-center gap-2 rounded-full bg-surface-container-high px-3 py-1.5">
-          <MaterialSymbol className="text-[1rem] text-on-surface-variant" icon="policy" />
+        <div className="flex shrink-0 items-center gap-2 rounded-lg bg-surface-container-high px-3 py-1.5">
           {webUrl === null ? (
             <span className="font-mono text-[0.6875rem] text-on-surface-variant">
               {codeowners.source}
@@ -471,43 +495,40 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
         </div>
       </div>
 
-      <SurfacePanel className="rounded-2xl p-6 md:p-8">
+      <SurfacePanel className="rounded-lg p-6 md:p-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
           <div>
             <MetaLabel as="p">Critical files declared</MetaLabel>
             <div className="mt-2 flex items-baseline gap-2">
               <MetricValue className="text-4xl">
-                {formatPercent(metrics.declaredCoverageCriticalPercent)}
+                {formatPercentValue(metrics.declaredCoverageCriticalPercent)}
               </MetricValue>
             </div>
             <BodySm className="mt-3">
-              This is the metric that matters: an undeclared critical file carries the highest
-              handoff risk, no matter how healthy the repository-wide coverage looks.
+              {formatInteger(declaredCriticalFiles)} of {countLabel(criticalFiles, "critical file")}{" "}
+              {criticalFiles === 1 ? "has" : "have"} a declared owner.
             </BodySm>
           </div>
 
           <div className="space-y-5">
             <CoverageTrack
               barClassName="bg-tertiary"
-              counts={`${declaredFiles} of ${totalFiles} files have a declaration`}
+              counts={`${formatInteger(declaredFiles)} of ${countLabel(totalFiles, "file")} ${totalFiles === 1 ? "has" : "have"} a declaration`}
               label="Declared files"
               percent={metrics.declaredCoveragePercent}
-            />
-            <CoverageTrack
-              barClassName="bg-secondary"
-              counts={`${declaredCriticalFiles} of ${criticalFiles} critical files have a declaration`}
-              label="Critical files declared"
-              percent={metrics.declaredCoverageCriticalPercent}
             />
           </div>
         </div>
 
-        <div className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <AuditStat label="Drift" value={formatPercent(metrics.driftPercent)} />
-          <AuditStat label="Ghost owners" value={metrics.ghostOwnerCount} />
-          <AuditStat label="Unowned critical" value={metrics.unownedCriticalCount} />
-          <AuditStat label="Single-owner modules" value={metrics.singleOwnerModuleCount} />
-        </div>
+        <SurfaceInset className="mt-7 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <AuditStat label="Drift" value={formatPercentValue(metrics.driftPercent)} />
+          <AuditStat label="Ghost owners" value={formatInteger(metrics.ghostOwnerCount)} />
+          <AuditStat label="Unowned critical" value={formatInteger(metrics.unownedCriticalCount)} />
+          <AuditStat
+            label="Single-owner modules"
+            value={formatInteger(metrics.singleOwnerModuleCount)}
+          />
+        </SurfaceInset>
       </SurfacePanel>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -517,7 +538,7 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
             <button
               aria-pressed={isActive}
               className={cn(
-                "rounded-full px-3 py-1.5 text-[0.6875rem] font-bold uppercase tracking-wider transition-colors",
+                "rounded-lg px-3 py-1.5 text-[0.6875rem] font-medium transition-colors",
                 isActive
                   ? "bg-on-surface text-surface"
                   : "bg-surface-container-high text-on-surface-variant hover:text-on-surface",
@@ -526,7 +547,7 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
               onClick={() => setFilter(item.value)}
               type="button"
             >
-              {item.label} ({filterCount(item.value)})
+              {item.label} ({formatInteger(filterCount(item.value))})
             </button>
           );
         })}
@@ -534,13 +555,44 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
 
       {hasExtraStatuses ? (
         <p className="text-[0.6875rem] text-on-surface-variant">
-          Also in this table: {insufficientEvidenceCount} insufficient evidence, {unknownCount}{" "}
-          unknown.
+          Also in this table: {formatInteger(insufficientEvidenceCount)} insufficient evidence,{" "}
+          {formatInteger(unknownCount)} unknown.
         </p>
       ) : null}
 
+      <ul className="space-y-4 md:hidden">
+        {visibleFiles.map((file) => (
+          <li
+            key={file.filePath}
+            className="min-w-0 space-y-2 rounded-lg bg-surface-container-low p-4"
+          >
+            <div>
+              <FilePathLink filePath={file.filePath} webUrl={webUrl} wrap />
+              <CodeownersReference
+                compact
+                source={codeowners.source}
+                matchLine={file.matchLine}
+                webUrl={webUrl}
+              />
+            </div>
+            <DeclaredOwners file={file} />
+            <BodySm className="break-words">
+              Observed: {file.observed.topAuthorId ?? "No author evidence"}
+              {file.observed.topAuthorShare === null
+                ? null
+                : ` · ${formatPercent(file.observed.topAuthorShare)} of commits`}
+            </BodySm>
+            <StatusChip status={file.status} />
+          </li>
+        ))}
+        {visibleFiles.length === 0 && (
+          <li>
+            <BodySm>No files match this status.</BodySm>
+          </li>
+        )}
+      </ul>
       <ReportTableFrame
-        className="border border-outline-variant/10"
+        className="hidden border border-outline-variant/10 md:block"
         scrollClassName="max-h-[42rem] overflow-auto"
       >
         <ReportTable className="min-w-[64rem] border-collapse">
@@ -560,7 +612,7 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
               </ReportTableHeaderCell>
             </ReportTableRow>
           </thead>
-          <tbody className="divide-y divide-outline-variant/10">
+          <tbody>
             {visibleFiles.map((file) => (
               <ReportTableRow key={file.filePath}>
                 <ReportTableCell className="py-5 align-top" sticky>
@@ -595,8 +647,8 @@ export const ChangeOwnershipAuditBlock = ({ report }: ChangeOwnershipAuditBlockP
 
       {hiddenFiles > 0 ? (
         <p className="text-[0.75rem] text-on-surface-variant">
-          Showing {visibleFiles.length} of {files.length} files. Use the status filters to narrow
-          the list.
+          Showing {formatInteger(visibleFiles.length)} of {countLabel(files.length, "file")}. Use
+          the status filters to narrow the list.
         </p>
       ) : null}
 

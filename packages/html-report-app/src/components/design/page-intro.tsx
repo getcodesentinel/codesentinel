@@ -10,7 +10,6 @@ type PageIntroProps = {
   meta?: ReactNode;
   className?: string;
   contentClassName?: string;
-  labelClassName?: string;
 };
 
 export const PageIntro = ({
@@ -21,11 +20,12 @@ export const PageIntro = ({
   meta,
   className,
   contentClassName,
-  labelClassName,
 }: PageIntroProps) => (
-  <section className={cn("flex flex-col gap-6 lg:flex-row lg:items-end", className)}>
+  <section
+    className={cn("flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between", className)}
+  >
     <div className={cn("max-w-3xl", contentClassName)}>
-      <LabelSm as="p" className={cn("mb-1 tracking-[0.1em]", labelClassName)}>
+      <LabelSm as="p" className="mb-1 tracking-[0.1em]">
         {label}
       </LabelSm>
       <h1 className="text-3xl font-semibold tracking-tight text-on-surface">{title}</h1>

@@ -2,7 +2,7 @@ import type { CodeSentinelReport } from "@codesentinel/reporter";
 import { downloadReportJson, formatTimestamp } from "../../app/report-data";
 import { PrimaryButton } from "../design/actions";
 import { cn } from "../../lib/utils";
-import { MaterialSymbol } from "../material-symbol";
+import { Icon } from "../design/icon";
 
 type ReportTopbarProps = {
   report: CodeSentinelReport;
@@ -18,11 +18,11 @@ export const ReportTopbar = ({ report, onMenuToggle }: ReportTopbarProps) => (
           onClick={onMenuToggle}
           type="button"
         >
-          <MaterialSymbol icon="menu" />
+          <Icon name="menu" />
         </button>
         <a className="flex cursor-pointer items-center gap-2 lg:hidden" href="#executive-overview">
           <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-on-primary transition-colors hover:opacity-90">
-            <MaterialSymbol className="text-[20px]" icon="security" />
+            <Icon className="h-5 w-5" name="security" />
           </div>
         </a>
       </div>
@@ -36,7 +36,7 @@ export const ReportTopbar = ({ report, onMenuToggle }: ReportTopbarProps) => (
           "max-sm:hidden",
         )}
       >
-        <MaterialSymbol className="text-[18px]" icon="schedule" />
+        <Icon className="h-[18px] w-[18px]" name="schedule" />
         <span className="truncate">Last Analysis: {formatTimestamp(report.generatedAt)}</span>
       </div>
     </div>
@@ -48,7 +48,7 @@ export const ReportTopbar = ({ report, onMenuToggle }: ReportTopbarProps) => (
         type="button"
       >
         <span className="flex items-center justify-center lg:hidden">
-          <MaterialSymbol icon="download" />
+          <Icon name="download" />
         </span>
         <span className="hidden lg:inline">Download Report</span>
       </PrimaryButton>

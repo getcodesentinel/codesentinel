@@ -1,12 +1,12 @@
 import { screens } from "../../app/report-data";
 import type { ScreenId } from "../../app/report-data";
-import { SurfacePanel } from "../design/surfaces";
 import { LabelSm, NavText } from "../design/typography";
-import { MaterialSymbol } from "../material-symbol";
+import { Icon } from "../design/icon";
 import { cn } from "../../lib/utils";
 
 type ReportSidebarProps = {
   activeScreen: ScreenId;
+  repositoryName: string;
   isMobileMenuOpen: boolean;
   onNavigate: () => void;
 };
@@ -15,6 +15,7 @@ const visibleScreens = screens.filter((screen) => screen.visible !== false);
 
 export const ReportSidebar = ({
   activeScreen,
+  repositoryName,
   isMobileMenuOpen,
   onNavigate,
 }: ReportSidebarProps) => (
@@ -30,7 +31,7 @@ export const ReportSidebar = ({
       onClick={onNavigate}
     >
       <div className="flex h-8 w-8 min-w-[2rem] items-center justify-center rounded-lg bg-primary text-on-primary">
-        <MaterialSymbol className="text-[20px]" icon="security" />
+        <Icon className="h-5 w-5" name="security" />
       </div>
       <div className="block md:hidden lg:block">
         <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-[#2d3338]">
@@ -54,7 +55,7 @@ export const ReportSidebar = ({
           key={screen.id}
           onClick={onNavigate}
         >
-          <MaterialSymbol className="shrink-0" icon={screen.icon} />
+          <Icon className="h-5 w-5 shrink-0" name={screen.icon} />
           <NavText as="span" className="text-inherit md:hidden lg:inline">
             {screen.label}
           </NavText>
@@ -62,18 +63,9 @@ export const ReportSidebar = ({
       ))}
     </nav>
 
-    <div className="mt-auto px-2 lg:px-6">
-      <SurfacePanel className="flex flex-col items-start bg-surface-container-high/50 p-2 md:items-center lg:items-start lg:p-4">
-        <LabelSm as="p" className="mb-2 tracking-widest md:hidden lg:block">
-          Workspace
-        </LabelSm>
-        <div className="flex items-center gap-2">
-          <div className="h-2 w-2 rounded-full bg-tertiary" />
-          <span className="whitespace-nowrap text-xs font-semibold text-on-surface md:hidden lg:inline">
-            Core Infrastructure
-          </span>
-        </div>
-      </SurfacePanel>
+    <div className="mt-auto px-2 lg:px-6 md:hidden lg:block">
+      <LabelSm as="p">Repository</LabelSm>
+      <p className="break-all text-xs font-medium text-on-surface">{repositoryName}</p>
     </div>
   </aside>
 );

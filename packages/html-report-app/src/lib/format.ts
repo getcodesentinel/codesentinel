@@ -26,3 +26,12 @@ export const formatShortDate = (iso: string): string => dateFormatter.format(new
 
 export const formatFactorContribution = (factor: { label: string; contribution: number }): string =>
   `${factor.label} ${formatScore(factor.contribution)}`;
+
+export const formatPercentValue = (value: number | null | undefined): string => {
+  if (value == null) return "n/a";
+  if (value > 0 && value < 1) return "<1%";
+  return `${Math.round(value)}%`;
+};
+
+export const formatPercent = (ratio: number | null | undefined): string =>
+  formatPercentValue(ratio == null ? ratio : ratio * 100);

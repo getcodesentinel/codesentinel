@@ -4,7 +4,7 @@ import { cn } from "../../lib/utils";
 type Align = "left" | "center" | "right";
 
 const stickyColumnClassName =
-  "w-[clamp(9rem,30vw,17rem)] min-w-[clamp(9rem,30vw,17rem)] max-w-[clamp(9rem,30vw,17rem)] break-words [overflow-wrap:anywhere]";
+  "w-[clamp(9rem,30vw,17rem)] min-w-[clamp(9rem,30vw,17rem)] max-w-[clamp(9rem,30vw,17rem)]";
 
 const alignClassName = (align: Align): string => {
   if (align === "center") {
@@ -29,7 +29,7 @@ export const ReportTableFrame = ({
   ...rest
 }: ReportTableFrameProps) => (
   <div
-    className={cn("overflow-hidden rounded-xl bg-surface-container-lowest shadow-xs", className)}
+    className={cn("overflow-hidden rounded-lg bg-surface-container-lowest", className)}
     {...rest}
   >
     <div className={cn("overflow-x-auto", scrollClassName)}>{children}</div>
