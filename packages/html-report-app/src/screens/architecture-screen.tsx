@@ -1,3 +1,4 @@
+import { formatInteger } from "../lib/format";
 import type { CodeSentinelReport, StructuralCycleDetail } from "@codesentinel/reporter";
 import { HoverTooltipPortal, useHoverTooltip } from "../components/design/hover-tooltip";
 import { PageIntro } from "../components/design/page-intro";
@@ -30,8 +31,6 @@ const compactModuleLabel = (value: string): string =>
 
 const compactFileLabel = (value: string): string =>
   value.split("/").filter(Boolean).slice(-2).join("/");
-
-const formatInteger = (value: number): string => new Intl.NumberFormat().format(value);
 
 const fragilityScore = (report: CodeSentinelReport): number =>
   Number(((report.repository.dimensionScores.structural ?? 0) / 10).toFixed(1));

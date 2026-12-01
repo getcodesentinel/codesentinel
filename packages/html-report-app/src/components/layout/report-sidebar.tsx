@@ -33,9 +33,9 @@ export const ReportSidebar = ({
         <MaterialSymbol className="text-[20px]" icon="security" />
       </div>
       <div className="block md:hidden lg:block">
-        <h1 className="whitespace-nowrap text-lg font-semibold tracking-tight text-[#2d3338]">
+        <span className="whitespace-nowrap text-lg font-semibold tracking-tight text-[#2d3338]">
           CodeSentinel
-        </h1>
+        </span>
         <LabelSm as="p" className="tracking-widest">
           Engineering Intelligence
         </LabelSm>

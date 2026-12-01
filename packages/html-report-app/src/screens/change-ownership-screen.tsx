@@ -1,3 +1,4 @@
+import { formatInteger, formatShortDate } from "../lib/format";
 import { useState } from "react";
 import type {
   ChangeOwnershipMetrics,
@@ -50,8 +51,6 @@ const formatPercent = (value: number | null | undefined): string => {
 const formatSharePercent = (value: number): string => `${Math.round(value * 100)}%`;
 
 const compactPath = (value: string): string => value.split("/").filter(Boolean).slice(-2).join("/");
-
-const formatInteger = (value: number): string => new Intl.NumberFormat().format(value);
 
 const heroDescription = (report: CodeSentinelReport): string => {
   if (!report.changeOwnership.available) {
@@ -299,12 +298,6 @@ const moduleLabel = (value: string): string =>
     .replace(/[-_]/g, " ")
     .replace(/\b\w/g, (segment) => segment.toUpperCase()) || "Root";
 
-const formatShortDate = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-  }).format(new Date(`${value}T00:00:00Z`));
-
 const recentActivityBars = (
   series: readonly RecentActivityReportItem[],
 ): readonly {
@@ -358,7 +351,7 @@ const RecentActivityBar = ({ bar }: RecentActivityBarProps) => {
         content={
           <div className="space-y-0.5 text-left">
             <div className="text-center font-medium">
-              {formatShortDate(bar.point.bucketStartUtcDate)}
+              {formatShortDate(`${bar.point.bucketStartUtcDate}T00:00:00Z`)}
             </div>
             <div className="text-surface/90">
               {bar.point.commitCount} commits · {bar.point.fileTouchCount} files ·{" "}
@@ -1053,12 +1046,12 @@ export const ChangeOwnershipScreen = ({ report }: ChangeOwnershipScreenProps) =>
   const sharedFiles = fileOwnership.filter((file) => file.ownershipLabel === "shared");
   const bars = recentActivityBars(recentActivity);
   const startLabel = recentActivity[0]
-    ? formatShortDate(recentActivity[0].bucketStartUtcDate)
+    ? formatShortDate(`${recentActivity[0].bucketStartUtcDate}T00:00:00Z`)
     : "Start";
   const midpoint = recentActivity[Math.floor(recentActivity.length / 2)];
-  const midLabel = midpoint ? formatShortDate(midpoint.bucketStartUtcDate) : "Mid";
+  const midLabel = midpoint ? formatShortDate(`${midpoint.bucketStartUtcDate}T00:00:00Z`) : "Mid";
   const endPoint = recentActivity[recentActivity.length - 1];
-  const endLabel = endPoint ? formatShortDate(endPoint.bucketStartUtcDate) : "Today";
+  const endLabel = endPoint ? formatShortDate(`${endPoint.bucketStartUtcDate}T00:00:00Z`) : "Today";
   const workspaceEvolution = report.workspaces.evolution;
 
   return (

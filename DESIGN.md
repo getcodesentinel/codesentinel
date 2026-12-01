@@ -166,12 +166,15 @@ Every major screen should begin with the same shell-level intro pattern:
 - page title
 - one supporting description block
 - optional aside block for a status pill or hero metric
+- the eyebrow is metadata, not a heading; each screen has exactly one `h1`
 
 Default intro behavior:
 
 - one stable title scale across primary screens
 - description uses the primary body style
 - intro-to-first-content spacing should be governed by shared layout, not per-screen ad hoc margins
+
+Decision evidence sits in a tonal inset below the verdict: the governing file, its measured evidence, and one next action.
 
 ### Sidebar / Rail / Drawer
 
@@ -246,6 +249,8 @@ Accent colors must remain sparse.
 
 Use large numerical values with quiet unit text and a restrained semantic accent.
 
+Scores use an explicit threshold rail and band word, not a hairline progress bar.
+
 - Risk score and health posture are separate semantic families
 - avoid rainbow severity ramps
 - use subtle tone changes, not saturated alert colors
@@ -299,6 +304,14 @@ When a visualization has a neutral scaffold plus a highlighted region:
 - the colored segment should be the variable part
 
 This is the preferred treatment for simplified distribution or concentration views.
+
+### Numeric and locale formatting
+
+Use `src/lib/format.ts` for report numbers and dates. The locale is pinned to `en-US`: scores have at most one decimal, counts use grouping, percentages are integers, and timestamps use `Mon D, HH:MM` in 24-hour time. State the direction of good wherever a threshold or band word appears: use `Low risk`, never a bare `Low` for a dimension.
+
+### Provenance
+
+The report is a self-contained artifact with no remote images, fonts, or scripts. Imagery that does not encode report data is not allowed inside report content.
 
 ---
 
