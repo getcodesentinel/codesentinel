@@ -1,3 +1,4 @@
+import { formatInteger, formatShortDate } from "../lib/format";
 import type {
   CodeSentinelReport,
   ExternalCentralityReportItem,
@@ -23,15 +24,7 @@ type DependencyPressureScreenProps = {
 
 const MAINTENANCE_THRESHOLD = 65;
 
-const formatInteger = (value: number): string => new Intl.NumberFormat().format(value);
-
 const clampPercent = (value: number): number => Math.max(0, Math.min(100, value));
-
-const formatShortDateTime = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-  }).format(new Date(value));
 
 const dependencyScopeLabel = (dependency: RiskyDependencyReportItem): string => {
   if (dependency.dependencyScope === "prod") {
@@ -137,7 +130,7 @@ const pressureTrend = (
       label:
         baselineGeneratedAt === undefined
           ? "from baseline"
-          : `from ${formatShortDateTime(baselineGeneratedAt)}`,
+          : `from ${formatShortDate(baselineGeneratedAt)}`,
     };
   }
 

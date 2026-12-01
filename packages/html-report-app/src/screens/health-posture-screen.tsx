@@ -68,10 +68,12 @@ export const HealthPostureScreen = ({ report }: HealthPostureScreenProps) => {
               <span className="text-sm font-medium text-on-surface-variant">/ 100</span>
             </div>
           </div>
-          <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-tertiary-container/10 px-3 py-1 text-xs font-semibold text-tertiary-fixed">
-            <MaterialSymbol className="text-sm" icon="trending_up" />
-            {viewModel.trendChipLabel}
-          </div>
+          {viewModel.trendChipLabel !== null && (
+            <div className="mt-6 inline-flex items-center gap-2 rounded-full bg-tertiary-container/10 px-3 py-1 text-xs font-semibold text-tertiary-fixed">
+              <MaterialSymbol className="text-sm" icon="trending_up" />
+              {viewModel.trendChipLabel}
+            </div>
+          )}
           <p className="mt-6 px-4 text-sm leading-relaxed text-on-surface-variant">
             {viewModel.heroDescription}
           </p>

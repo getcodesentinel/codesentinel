@@ -1,6 +1,6 @@
 import type { CodeSentinelReport } from "@codesentinel/reporter";
 import { downloadReportJson, formatTimestamp } from "../../app/report-data";
-import { IconButton, PrimaryButton } from "../design/actions";
+import { PrimaryButton } from "../design/actions";
 import { cn } from "../../lib/utils";
 import { MaterialSymbol } from "../material-symbol";
 
@@ -26,9 +26,9 @@ export const ReportTopbar = ({ report, onMenuToggle }: ReportTopbarProps) => (
           </div>
         </a>
       </div>
-      <h2 className="truncate text-xl font-semibold text-[#2d3338] max-md:text-lg">
+      <p className="truncate text-xl font-semibold text-[#2d3338] max-md:text-lg">
         Repository Health
-      </h2>
+      </p>
       <div className="hidden h-4 w-[1px] bg-outline-variant/30 sm:block" />
       <div
         className={cn(
@@ -42,14 +42,6 @@ export const ReportTopbar = ({ report, onMenuToggle }: ReportTopbarProps) => (
     </div>
 
     <div className="flex items-center gap-2 md:gap-4">
-      <div className="hidden items-center gap-2 md:flex">
-        <IconButton type="button">
-          <MaterialSymbol icon="filter_list" />
-        </IconButton>
-        <IconButton type="button">
-          <MaterialSymbol icon="settings" />
-        </IconButton>
-      </div>
       <PrimaryButton
         className="flex h-8 w-8 items-center justify-center rounded-md px-0 text-xs lg:h-auto lg:w-auto lg:rounded-lg lg:px-4 lg:text-sm"
         onClick={() => downloadReportJson(report)}

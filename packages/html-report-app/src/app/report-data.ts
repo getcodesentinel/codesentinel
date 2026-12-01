@@ -1,4 +1,6 @@
 import type { CodeSentinelReport, HealthIssue, RiskTier } from "@codesentinel/reporter";
+import { formatSignedScore } from "../lib/format";
+export { formatScore, formatTimestamp } from "../lib/format";
 
 declare global {
   interface Window {
@@ -36,30 +38,14 @@ export const screens: readonly ScreenDefinition[] = [
 
 export const getReport = (): CodeSentinelReport | undefined => window.__CODESENTINEL_REPORT__;
 
-export const formatTimestamp = (value: string): string =>
-  new Intl.DateTimeFormat(undefined, {
-    month: "short",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  }).format(new Date(value));
-
-export const formatScore = (value: number | null | undefined): string =>
-  value === null || value === undefined ? "n/a" : value.toFixed(value % 1 === 0 ? 0 : 1);
-
-export const getRiskChipLabel = (tier: RiskTier): string => {
-  switch (tier) {
-    case "very_high":
-      return "Very High";
-    case "high":
-      return "High";
-    case "elevated":
-      return "Medium-High";
-    case "moderate":
-      return "Moderate";
-    case "low":
-      return "Low";
-  }
+export const getRiskBand = (
+  score: number,
+): "Low" | "Moderate" | "Elevated" | "High" | "Very high" => {
+  if (score >= 80) return "Very high";
+  if (score >= 60) return "High";
+  if (score >= 40) return "Elevated";
+  if (score >= 20) return "Moderate";
+  return "Low";
 };
 
 export const getRiskTone = (
@@ -160,17 +146,29 @@ export const getHealthTone = (
   };
 };
 
-export const getDimensionLevel = (value: number | null | undefined): string => {
+export type DimensionState = {
+  value: number | null;
+  level: "Critical" | "Moderate" | "Low" | "Unknown";
+  label: string;
+  toneClassName: string;
+};
+
+export const getDimensionState = (value: number | null | undefined): DimensionState => {
   if (value === null || value === undefined) {
-    return "Unknown";
+    return {
+      value: null,
+      level: "Unknown",
+      label: "Unknown",
+      toneClassName: "text-on-surface-variant",
+    };
   }
   if (value >= 70) {
-    return "Critical";
+    return { value, level: "Critical", label: "Critical risk", toneClassName: "text-error" };
   }
   if (value >= 45) {
-    return "Moderate";
+    return { value, level: "Moderate", label: "Moderate risk", toneClassName: "text-on-surface" };
   }
-  return "Low";
+  return { value, level: "Low", label: "Low risk", toneClassName: "text-on-surface-variant" };
 };
 
 type HealthTraceDimension = NonNullable<
@@ -213,7 +211,7 @@ export type HealthPostureViewModel = {
   priorityIssues: readonly HealthPriorityIssueCard[];
   fallbackIssues: readonly HealthPriorityIssueCard[];
   heroDescription: string;
-  trendChipLabel: string;
+  trendChipLabel: string | null;
 };
 
 const clampPercent = (value: number | null | undefined): number =>
@@ -234,7 +232,7 @@ const asSignedPoints = (value: number | null | undefined): string => {
     return "0";
   }
 
-  return `${value > 0 ? "+" : ""}${formatScore(value)}`;
+  return formatSignedScore(value);
 };
 
 const findDimensionTrace = (
@@ -520,9 +518,9 @@ const createDimensionCards = (report: CodeSentinelReport): readonly HealthDimens
   ];
 };
 
-const createHealthTrendChipLabel = (report: CodeSentinelReport): string => {
+const createHealthTrendChipLabel = (report: CodeSentinelReport): string | null => {
   if (report.diff === undefined) {
-    return "Good (-)";
+    return null;
   }
 
   return `Good (${asSignedPoints(report.diff.normalizedScoreDelta * 100)} pts)`;

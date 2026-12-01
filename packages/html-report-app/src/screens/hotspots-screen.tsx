@@ -5,6 +5,7 @@ import type {
   WorkspaceRiskReportItem,
 } from "@codesentinel/reporter";
 import { PageIntro } from "../components/design/page-intro";
+import { formatFactorContribution } from "../lib/format";
 import { SurfaceCard, SurfacePanel } from "../components/design/surfaces";
 import { BodyMd, TitleMd } from "../components/design/typography";
 import { MaterialSymbol } from "../components/material-symbol";
@@ -104,8 +105,10 @@ const hotspotData = (hotspot: HotspotReportItem) => {
     scoreRingClassName: scoreRingClassName(hotspot.score),
     summary:
       secondFactor === undefined
-        ? hotspot.reason
-        : `${topFactor?.label ?? "Risk concentration"} + ${secondFactor.label}.`,
+        ? topFactor === undefined
+          ? "No top factor evidence available in this snapshot."
+          : formatFactorContribution(topFactor)
+        : hotspot.topFactors.slice(0, 2).map(formatFactorContribution).join(" · "),
     volatility:
       hotspot.recentVolatility === null
         ? percentFromUnitInterval(hotspot.riskContributions.evolution)
